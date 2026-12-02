@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Market — Buy letters. Sell words. Beat the clock.</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="coin-mark">$</span> WORD MARKET</div>
+  <div class="stats">
+    <div class="stat"><span class="stat-label">TIME</span><span class="stat-value" id="timeLeft">2:00</span></div>
+    <div class="stat"><span class="stat-label">SCORE</span><span class="stat-value"><span id="scoreNow">0</span><span class="stat-sub"> / <span id="scoreTarget">200</span></span></span></div>
+    <div class="stat"><span class="stat-label">COINS</span><span class="stat-value" id="coinsNow">60</span></div>
+    <div class="stat"><span class="stat-label">STREAK</span><span class="stat-value" id="streakNow">x1</span><span class="stat-sub" id="streakCount">no streak yet</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- HOW TO PLAY / COVER SCREEN -->
+  <section id="howtoScreen" class="screen howto">
+    <h1 class="howto-title">WORD MARKET</h1>
+    <p class="howto-tagline">Buy letters. Sell words. Beat the clock.</p>
+
+    <div class="twist-box">
+      <span class="twist-label">THE TWIST</span>
+      <p>Letters cost money, and words pay you back. Rare letters
+      (<strong>Q Z J X</strong>) cost the most — and score the most.
+      Spend your coins smart, spell big, and let the streak multiply it all.</p>
+    </div>
+
+    <div class="howto-columns">
+      <div class="howto-col">
+        <h2>HOW TO PLAY</h2>
+        <ol class="howto-steps">
+          <li><strong>120 seconds, 60 coins.</strong> Score <strong>200 points</strong> before the clock runs out to win.</li>
+          <li><strong>Spell a word</strong> of 3+ letters from your rack — click tiles or just type — then press <strong>Enter</strong> to submit.</li>
+          <li><strong>Points = letter values added up × word length.</strong> Every word also pays you coins to spend in the market.</li>
+          <li><strong>Streak:</strong> 3 valid words in a row doubles your points, 5 in a row triples them. One bad word resets the streak.</li>
+          <li><strong>Market:</strong> click a market letter, then a rack tile, to swap in a pricey letter. <strong>Draw</strong> swaps a tile for 5 coins.</li>
+        </ol>
+      </div>
+      <div class="howto-col">
+        <h2>CONTROLS</h2>
+        <ul class="controls-list">
+          <li><strong>Type A–Z</strong> or click rack tiles — add a letter</li>
+          <li><strong>Enter</strong> — submit your word</li>
+          <li><strong>Backspace</strong> — take back a letter</li>
+          <li><strong>Esc</strong> — clear the word</li>
+          <li><strong>Mouse</strong> — click tiles, market cards and buttons</li>
+        </ul>
+        <h2>SCORING</h2>
+        <ul class="controls-list">
+          <li>Common letters (A E I O U L N S T R) — <strong>1 pt</strong></li>
+          <li>Mid letters (D G B C M P F H V W Y) — <strong>2–4 pts</strong></li>
+          <li>Rare letters (K J X Q Z) — <strong>5–10 pts</strong></li>
+          <li>Used tiles are replaced, so every rack hides a word.</li>
+        </ul>
+      </div>
+    </div>
+
+    <button id="startBtn" class="big-btn" type="button">START THE ROUND</button>
+  </section>
+
+  <!-- PLAY SCREEN -->
+  <section id="playScreen" class="screen play" hidden>
+    <div class="play-grid">
+      <div class="play-left">
+        <section class="panel market-panel">
+          <h2>LETTER MARKET — buy a rare letter</h2>
+          <p class="hint">Click a market letter, then click a rack tile to swap it out. The swap costs the price minus what your old tile sells for.</p>
+          <div id="marketRow" class="market-row"></div>
+        </section>
+
+        <section class="panel rack-panel">
+          <h2>YOUR RACK — click tiles or type to spell</h2>
+          <div id="rack" class="rack"></div>
+        </section>
+
+        <section class="panel word-panel">
+          <h2>YOUR WORD</h2>
+          <div id="currentWord" class="current-word"></div>
+          <div id="wordPreview" class="word-preview"></div>
+          <div class="word-actions">
+            <button id="submitBtn" class="action-btn primary" type="button">SUBMIT WORD (Enter)</button>
+            <button id="clearBtn" class="action-btn" type="button">CLEAR (Esc)</button>
+            <button id="drawBtn" class="action-btn" type="button">DRAW NEW TILE (<span id="drawCost">5</span> coins)</button>
+          </div>
+        </section>
+
+        <p id="feedback" class="feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="play-right">
+        <section class="panel history-panel">
+          <h2>WORDS PLAYED</h2>
+          <ul id="history" class="history"></ul>
+        </section>
+        <section class="panel mini-rules">
+          <h2>REMEMBER</h2>
+          <ul>
+            <li>Points = letter values × word length</li>
+            <li>Streak ×2 from 3 in a row, ×3 from 5</li>
+            <li>Words pay coins — spend them on Q, Z, J, X</li>
+            <li>Bad word = streak reset</li>
+          </ul>
+        </section>
+        <div class="play-controls">
+          <button id="howtoBtn" class="action-btn" type="button">HOW TO PLAY</button>
+          <button id="restartBtn" class="action-btn" type="button">RESTART ROUND</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- END OF ROUND SCREEN -->
+  <section id="endScreen" class="screen end" hidden>
+    <div class="end-card">
+      <h1 id="endTitle" class="end-title win">YOU WIN — MARKET MASTER!</h1>
+      <p id="endNote" class="end-note"></p>
+      <div class="end-stats">
+        <div class="end-stat"><span class="end-label">FINAL SCORE</span><span class="end-value"><span id="endScore">0</span><span class="end-sub"> / <span id="endTarget">200</span></span></span></div>
+        <div class="end-stat"><span class="end-label">WORDS PLAYED</span><span class="end-value" id="endWords">0</span></div>
+        <div class="end-stat"><span class="end-label">BEST WORD</span><span class="end-value" id="endBest">—</span></div>
+        <div class="end-stat"><span class="end-label">COINS LEFT</span><span class="end-value" id="endCoins">0</span></div>
+        <div class="end-stat"><span class="end-label">TIME</span><span class="end-value" id="endTime">0:00</span></div>
+      </div>
+      <button id="playAgainBtn" class="big-btn" type="button">PLAY AGAIN</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
