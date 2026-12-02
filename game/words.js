@@ -337,11 +337,13 @@ export function rackHasWord(rack) {
 export function refillRack(rack, rng) {
   const fresh = rack.map((t) => (t === null ? randomLetter(rng) : t));
   if (!rackHasWord(fresh)) {
-    // Force playability: swap one tile for a letter from a random short word.
+    // Force playability: plant a whole short word's letters into the rack
+    // at random positions, so that word is spellable from these tiles.
+    // (Planting a single letter, as before, could still leave no word.)
     const shortWords = WORD_LIST.filter((w) => w.length >= 3 && w.length <= 4);
     const hidden = shortWords[Math.floor(rng() * shortWords.length)];
-    fresh[Math.floor(rng() * fresh.length)] = hidden[0];
-    if (!rackHasWord(fresh)) fresh[0] = hidden[0];
+    const positions = [...fresh.keys()].sort(() => rng() - 0.5).slice(0, hidden.length);
+    hidden.split('').forEach((ch, k) => { fresh[positions[k]] = ch; });
   }
   return fresh;
 }
